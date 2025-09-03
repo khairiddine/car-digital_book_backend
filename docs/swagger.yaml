@@ -1,0 +1,1417 @@
+definitions:
+  controllers.SocialLoginInput:
+    properties:
+      account_id:
+        type: string
+      device_token:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      google_token:
+        type: string
+      last_name:
+        type: string
+    required:
+    - account_id
+    - device_token
+    - email
+    - google_token
+    type: object
+  models.APPSettings:
+    properties:
+      appVersion:
+        type: string
+      currentAppVersion:
+        type: string
+      minimumAppVersion:
+        type: string
+      privacyPolicy:
+        type: string
+      termsConditions:
+        type: string
+    type: object
+  models.Car:
+    properties:
+      abs:
+        type: boolean
+      accident_details:
+        type: string
+      accident_status:
+        type: boolean
+      air_conditioner_status:
+        description: fonctionne/réparer
+        type: string
+      airbags:
+        type: integer
+      alarm_anti_theft:
+        type: boolean
+      bluetooth_carplay:
+        type: boolean
+      body_type:
+        type: string
+      brake_type:
+        type: string
+      color:
+        type: string
+      condition:
+        description: Occasion/Neuf
+        type: string
+      current_mileage:
+        type: number
+      deleted:
+        type: boolean
+      engine_displacement:
+        type: string
+      engine_power:
+        description: 2. Engine & Performance
+        type: string
+      estimated_range:
+        type: string
+      fuel_type:
+        type: string
+      gearbox_type:
+        type: string
+      gps:
+        description: 6. Features & Technology
+        type: boolean
+      id:
+        type: string
+      inspection_validity:
+        type: string
+      insurance_expiry:
+        type: string
+      lane_assist_emergency_brake:
+        type: boolean
+      last_maintenance_date:
+        type: string
+      make:
+        description: 1. Vehicle Overview
+        type: string
+      model:
+        type: string
+      next_maintenance_date:
+        type: string
+      number_of_cylinders:
+        type: integer
+      number_of_owners:
+        type: integer
+      previous_usage:
+        description: Personnel/Commercial/Location
+        type: string
+      rear_camera_parking:
+        type: boolean
+      registration_plate:
+        description: 3. Registration & Identification
+        type: string
+      suspension_type:
+        type: string
+      total_repair_cost:
+        type: number
+      touchscreen:
+        type: boolean
+      transmission_type:
+        type: string
+      type:
+        description: SUV, Berline, etc.
+        type: string
+      tyre_wheel_info:
+        type: string
+      user_id:
+        type: string
+      vehicle_image:
+        items:
+          type: string
+        type: array
+      vignette_date:
+        type: string
+      vin:
+        type: string
+      visite_date:
+        type: string
+      warranty_expiration:
+        type: string
+      year:
+        type: integer
+    type: object
+  models.CarMaintenance:
+    properties:
+      category:
+        type: string
+      date:
+        type: string
+      id:
+        type: string
+      isDeleted:
+        type: boolean
+      item:
+        type: string
+      notes:
+        type: string
+      vehicleId:
+        type: string
+    type: object
+  models.Notifications:
+    properties:
+      body:
+        type: string
+      title:
+        type: string
+      tokens:
+        items:
+          type: string
+        type: array
+    type: object
+  models.UserSettings:
+    properties:
+      language:
+        type: string
+      notifications_enabled:
+        type: boolean
+    type: object
+info:
+  contact: {}
+paths:
+  /admin/cars:
+    get:
+      description: Retrieve the total count of cars in the database
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Total cars count
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Get total cars count
+      tags:
+      - Admin
+  /admin/cars/{id}:
+    delete:
+      description: Permanently delete a car by its ID (admin only)
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Car deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Car not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Hard delete a car
+      tags:
+      - Admin
+  /admin/cars/filter:
+    get:
+      description: Filter cars by make, model, year (admin only)
+      parameters:
+      - description: Car make
+        in: query
+        name: make
+        type: string
+      - description: Car model
+        in: query
+        name: model
+        type: string
+      - description: Car year
+        in: query
+        name: year
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Filtered cars
+          schema:
+            items:
+              $ref: '#/definitions/models.Car'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Admin filter cars
+      tags:
+      - Admin
+  /admin/cars/make:
+    get:
+      description: Retrieve the count of cars grouped by make
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cars count by make
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Get cars count by make
+      tags:
+      - Admin
+  /admin/cars/year:
+    get:
+      description: Retrieve the count of cars grouped by year
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cars count by year
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Get cars count by year
+      tags:
+      - Admin
+  /admin/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate the admin user
+      parameters:
+      - description: Admin credentials
+        in: body
+        name: credentials
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: JWT token
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Admin Login
+      tags:
+      - Admin
+  /admin/maintenances/{maintenanceId}:
+    delete:
+      description: Permanently delete a maintenance record by ID (admin only)
+      parameters:
+      - description: Maintenance ID
+        in: path
+        name: maintenanceId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Car maintenance hard deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Hard delete a car maintenance record (Admin only)
+      tags:
+      - Admin
+  /admin/maintenances/filter:
+    get:
+      description: Filter car maintenances by category or item
+      parameters:
+      - description: Maintenance category
+        in: query
+        name: category
+        type: string
+      - description: Maintenance item
+        in: query
+        name: item
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Filtered car maintenances
+          schema:
+            items:
+              $ref: '#/definitions/models.CarMaintenance'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Filter car maintenances
+      tags:
+      - Admin
+  /admin/users:
+    get:
+      description: Retrieve all users and their data along with the total user count
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of users and user count
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all users
+      tags:
+      - Admin
+  /admin/users/{email}:
+    delete:
+      description: Allow an admin to delete a user by their email
+      parameters:
+      - description: User email to delete
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid email
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: User not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to delete user
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Delete a user
+      tags:
+      - Admin
+  /app-settings:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve app settings like privacy policy, terms, and app version
+        info for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APPSettings'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to fetch app settings
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get application settings
+      tags:
+      - AppSettings
+    put:
+      consumes:
+      - application/json
+      description: Update settings such as privacy policy, terms, or app version info
+        for the authenticated user
+      parameters:
+      - description: Updated application settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/models.APPSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: App settings updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid JSON format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to update app settings
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - AdminBearerAuth: []
+      summary: Update application settings
+      tags:
+      - AppSettings
+  /cars:
+    get:
+      description: Retrieve all cars associated with the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of cars
+          schema:
+            items:
+              $ref: '#/definitions/models.Car'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all cars for a user
+      tags:
+      - Cars
+    post:
+      consumes:
+      - application/json
+      description: Add a new car for a specific user
+      parameters:
+      - description: Car details
+        in: body
+        name: car
+        required: true
+        schema:
+          $ref: '#/definitions/models.Car'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Created car details
+          schema:
+            $ref: '#/definitions/models.Car'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new car
+      tags:
+      - Cars
+  /cars/{id}:
+    get:
+      description: Retrieve details of a specific car by its ID
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Car details
+          schema:
+            $ref: '#/definitions/models.Car'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get car by ID
+      tags:
+      - Cars
+    put:
+      consumes:
+      - application/json
+      description: Update details of a specific car by its ID
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated car details
+        in: body
+        name: car
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated car details
+          schema:
+            $ref: '#/definitions/models.Car'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Car not found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update car details
+      tags:
+      - Cars
+  /cars/{id}/soft-delete:
+    delete:
+      description: Mark a car as deleted without permanently removing it
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Car soft deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Car not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Soft delete a car
+      tags:
+      - Cars
+  /cars/active:
+    get:
+      description: Retrieve all cars that are not marked as deleted for the authenticated
+        user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of cars where deleted is false
+          schema:
+            items:
+              $ref: '#/definitions/models.Car'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get cars where deleted is false
+      tags:
+      - Cars
+  /cars/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload an image to the server and return its URL
+      parameters:
+      - description: Image file to upload
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Uploaded image URL
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Failed to read file
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to save file
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Upload an image
+      tags:
+      - Cars
+  /maintenances/{maintenanceId}:
+    delete:
+      description: Soft delete a maintenance record by ID
+      parameters:
+      - description: Maintenance ID
+        in: path
+        name: maintenanceId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Car maintenance deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Soft delete a car maintenance record
+      tags:
+      - Car Maintenance
+    get:
+      description: Retrieve a specific maintenance record by ID
+      parameters:
+      - description: Maintenance ID
+        in: path
+        name: maintenanceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Car maintenance record
+          schema:
+            $ref: '#/definitions/models.CarMaintenance'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get a car maintenance record by ID
+      tags:
+      - Car Maintenance
+    put:
+      consumes:
+      - application/json
+      description: Update a specific maintenance record for a vehicle
+      parameters:
+      - description: Maintenance ID
+        in: path
+        name: maintenanceId
+        required: true
+        type: string
+      - description: Updated fields
+        in: body
+        name: maintenance
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Car maintenance updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update a car maintenance record
+      tags:
+      - Car Maintenance
+  /notifications/:
+    post:
+      consumes:
+      - application/json
+      description: Send a notification with a title, body, and target user tokens
+      parameters:
+      - description: Notification payload
+        in: body
+        name: notification
+        required: true
+        schema:
+          $ref: '#/definitions/models.Notifications'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Notifications sent successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid JSON format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to send notifications
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Send notifications to users
+      tags:
+      - Notifications
+  /pdf/{id}:
+    get:
+      description: Generate a PDF file with car and maintenance data
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/pdf
+      responses:
+        "200":
+          description: PDF file
+          schema:
+            type: file
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Car not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to generate PDF
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Generate PDF
+      tags:
+      - PDF
+  /settings:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve settings for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.UserSettings'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to fetch settings
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user settings
+      tags:
+      - Settings
+    put:
+      consumes:
+      - application/json
+      description: Update settings for the authenticated user
+      parameters:
+      - description: Updated user settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Settings updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid JSON format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to update settings
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update user settings
+      tags:
+      - Settings
+  /settings/notifications:
+    get:
+      consumes:
+      - application/json
+      description: Check whether notifications are enabled for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: notifications_enabled
+          schema:
+            additionalProperties:
+              type: boolean
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to fetch notification status
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get notification status
+      tags:
+      - Settings
+    put:
+      consumes:
+      - application/json
+      description: Enable or disable notifications for the authenticated user
+      parameters:
+      - description: Notification status
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Notification status updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid JSON format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to update notification status
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update notification status
+      tags:
+      - Settings
+  /social-login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate a user using their Google account and return a JWT
+        token
+      parameters:
+      - description: Social Login Input
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.SocialLoginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token and user information
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login with Google
+      tags:
+      - Auth
+  /user/profile:
+    get:
+      description: Retrieve the profile information of the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile information
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: User not found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user profile
+      tags:
+      - Auth
+  /user/update/profile:
+    put:
+      consumes:
+      - application/json
+      description: Update the firstname and lastname of the authenticated user
+      parameters:
+      - description: User profile update
+        in: body
+        name: profile
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profile updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to update profile
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update user profile
+      tags:
+      - User
+  /vehicles/{vehicleId}/maintenances:
+    get:
+      description: Retrieve all maintenance records for a specific vehicle
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: vehicleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of car maintenance records
+          schema:
+            items:
+              $ref: '#/definitions/models.CarMaintenance'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all car maintenances for a vehicle
+      tags:
+      - Car Maintenance
+    post:
+      consumes:
+      - application/json
+      description: Add a new car maintenance record for a specific vehicle
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: vehicleId
+        required: true
+        type: string
+      - description: Car Maintenance details
+        in: body
+        name: maintenance
+        required: true
+        schema:
+          $ref: '#/definitions/models.CarMaintenance'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Created car maintenance details
+          schema:
+            $ref: '#/definitions/models.CarMaintenance'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Add a new car maintenance record
+      tags:
+      - Car Maintenance
+  /vehicles/{vehicleId}/maintenances/active:
+    get:
+      description: Retrieve all maintenance records for a specific vehicle where IsDeleted
+        is false
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: vehicleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of car maintenance records where IsDeleted is false
+          schema:
+            items:
+              $ref: '#/definitions/models.CarMaintenance'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get car maintenances where deleted is false
+      tags:
+      - Car Maintenance
+securityDefinitions:
+  AdminBearerAuth:
+    description: Type "Bearer" followed by a space and admin JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

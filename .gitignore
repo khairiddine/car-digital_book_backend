@@ -1,0 +1,4 @@
+# Firebase credentials
+*.json
+car-digital-book-firebase-adminsdk-*.json
+.env
